@@ -1,0 +1,29 @@
+<!-- title: Chromium Prevents File Upload in Small Windows -->
+<!-- summary: TIL that Chromium-based browsers quietly prevent file inputs from working in small windows. -->
+<!-- tags: resume -->
+<p>I stumbled across a relatively-new Chromium-specific browser quirk today that I want to document here, in case anyone else gets confused by the same thing.</p>
+<p>Let's say you have a website that opens a pop-up screen in a new, smaller window, and in that window there's a button that lets you upload a file. Here's a minimal <code>index.html</code> showing that:</p>
+<pre><code class="html language-html">&lt;!DOCTYPE html&gt;
+    &lt;head&gt;
+    &lt;/head&gt;
+    &lt;body&gt;
+        &lt;h1&gt;Some Website&lt;/h1&gt;
+        &lt;a href="./upload-popup.html" onclick="window.open(this.href, null,`width=300,height=200`);return false;"&gt;Configure Files&lt;/a&gt;
+    &lt;/body&gt;</code></pre>
+<p>And the corresponding <code>upload-popup.html</code> :</p>
+<pre><code class="html language-html">&lt;!DOCTYPE html&gt;
+    &lt;head&gt;
+    &lt;/head&gt;
+    &lt;body&gt;
+        &lt;h1&gt;File Upload&lt;/h1&gt;
+        &lt;p&gt;Upload your file here:&lt;/p&gt;
+        &lt;input type="file"/&gt;
+    &lt;/body&gt;</code></pre>
+<p>When I open <code>index.html</code> in Firefox, this is what I see:</p>
+<img src="/img/screenshots/firefox-file-upload.gif" alt="A gif showing a basic HTML site. The user clicks on a button which opens a small pop-up window, then clicks a button in that window to upload a file, and a file picker opens."/>
+<p>Everything works as normal, the file upload input window opens so that I can select a file.</p>
+<p>But here's what happens in Chrome:</p>
+<img src="/img/screenshots/chrome-file-upload.gif" alt="A gif showing a basic HTML site. The user clicks on a button which opens a small pop-up window, then clicks a button in that window to upload a file, but nothing happens. Then they open the devtools console and you can see the error message described below."/>
+<p>It doesn't open the file upload input window. From the user's perspective, they just press the button and nothing happens. But in the browser console logs, you see this message "File chooser dialog was suppressed because the top-level window size is smaller than the minimum required size (400x300)." You'll note that in my original <code>index.html</code> file, I set the size of the pop-up window to 300x200, so it doesn't meet that minimum required size, and that's why Chromium blocks the file input.</p>
+<p>This change was implemented in a recent Chromium release. There's some more details about it in <a href="https://issues.chromium.org/issues/583188705">this issue report</a> which was closed as won't-fix. The change was implemented to address a <a href="https://issues.chromium.org/issues/479258455">vulnerability</a> that could allow attackers to mislead users into thinking that a file picker from a malicious pop-up has a different, legitimate origin by hiding the small pop-up behind the file picker while navigating the original window to a trusted site. The recommendation for website owners is to increase the size of any affected pop-ups so they are larger than the required minimum size. For users who are looking for a workaround, I was able to get past this by resizing the window so it's larger than 400x300 px.</p>
+<p>This also affects apps using WebView2, as discussed in <a href="https://github.com/MicrosoftEdge/WebView2Feedback/issues/5797">this issue</a>. That part was less relevant to my use case but I wanted to link it here in case someone else stumbles across this post looking for information.</p>
