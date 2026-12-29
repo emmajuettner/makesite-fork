@@ -1,5 +1,6 @@
 <!-- title: An Environment Variable Gotcha with Docker Entrypoints -->
 <!-- summary: In which I learn the dangers of using dotted variables with shell form entrypoints. -->
+<!-- tags: resume -->
 <p>I recently encountered an interesting quirk of handling environment variables while using Docker and wanted to record it here in case it proves useful again in the future, either to me or to someone else.</p>
 <p>Let's suppose I have a Java application which prints out the value of two environment variables, like so:</p>
 <pre><code class="java language-java">public class MyApp {
